@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Conta com a Isabely</title>
+    <style>
+        :root {
+            --bg-color: #121212;
+            --card-bg: #1e1e1e;
+            --text-main: #ff5252; /* Cor vermelha inspirada na sua anotação */
+            --text-light: #e0e0e0;
+            --border-color: #333;
+            --success: #4caf50;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-light);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .container {
+            background-color: var(--card-bg);
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(13, 162, 185, 0.5);
+            width: 100%;
+            max-width: 450px;
+        }
+
+        h1 {
+            color: var(--text-main);
+            text-align: center;
+            font-size: 1.8rem;
+            margin-top: 0;
+            margin-bottom: 25px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 15px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            color: var(--text-main);
+            font-weight: bold;
+            margin-bottom: 8px;
+            font-size: 1.1rem;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        input {
+            background-color: #2a2a2a;
+            border: 1px solid var(--border-color);
+            color: white;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 1rem;
+            width: 100%;
+            box-sizing: border-box;
+            transition: border-color 0.3s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--text-main);
+        }
+
+        button {
+            background-color: var(--text-main);
+            color: #fff;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.1s;
+            white-space: nowrap;
+        }
+
+        button:hover {
+            background-color: #ff3333;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        .payment-list {
+            list-style: none;
+            padding: 0;
+            margin: 0 0 25px 0;
+            max-height: 250px;
+            overflow-y: auto;
+        }
+
+        .payment-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #000000;
+            padding: 12px 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border-left: 4px solid var(--success);
+        }
+
+        .payment-item.paid {
+            color: #557ad0;
+            text-decoration: line-through;
+            text-decoration-color: var(--text-main);
+        }
+
+        .delete-btn {
+            background: transparent;
+            color: var(--text-main);
+            padding: 5px 10px;
+            font-size: 1.2rem;
+            margin-left: 10px;
+        }
+
+        .delete-btn:hover {
+            background: rgba(255, 82, 82, 0.1);
+        }
+
+        .balance-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #121212;
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+        }
+
+        .balance-label {
+            font-size: 1.2rem;
+            color: var(--text-main);
+            font-weight: bold;
+        }
+
+        .balance-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--text-main);
+        }
+
+        .balance-value.cleared {
+            color: var(--success);
+        }
+
+        /* Estilização da barra de rolagem */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--card-bg);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #444;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Minha conta com a Isabely</h1>
+
+        <div class="input-group">
+            <label for="total-input">Valor Total Original:</label>
+            <input type="number" id="total-input" value="1997.00" step="0.01">
+        </div>
+
+        <div class="input-group">
+            <label for="payment-input">Adicionar novo pagamento:</label>
+            <div class="input-row">
+                <input type="number" id="payment-input" placeholder="Ex: 150.00" step="0.01">
+                <button id="add-btn">Adicionar</button>
+            </div>
+        </div>
+
+        <ul class="payment-list" id="payment-list">
+            </ul>
+
+        <div class="balance-container">
+            <span class="balance-label">Falta pagar:</span>
+            <span class="balance-value" id="balance-value">R$ 0,00</span>
+        </div>
+    </div>
+
+    <script>
+        // Inicializando com os dados da sua imagem
+        let totalDebt = 1997.00;
+        let payments = [300.00, 250.00];
+
+        const totalInput = document.getElementById('total-input');
+        const paymentInput = document.getElementById('payment-input');
+        const addBtn = document.getElementById('add-btn');
+        const paymentList = document.getElementById('payment-list');
+        const balanceValue = document.getElementById('balance-value');
+
+        // Formata os números para o padrão de moeda brasileiro
+        function formatCurrency(value) {
+            return value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        }
+
+        function updateInterface() {
+            // Atualiza o total caso você edite o campo superior
+            totalDebt = parseFloat(totalInput.value) || 0;
+
+            // Limpa a lista na tela para recriar
+            paymentList.innerHTML = '';
+            let sumOfPayments = 0;
+
+            // Cria cada item da lista de pagamentos
+            payments.forEach((amount, index) => {
+                sumOfPayments += amount;
+
+                const li = document.createElement('li');
+                li.className = 'payment-item paid';
+
+                const textSpan = document.createElement('span');
+                textSpan.innerHTML = `☑ Pago ${formatCurrency(amount)}`;
+
+                // Botão para excluir um pagamento (caso digite errado)
+                const deleteBtn = document.createElement('button');
+                deleteBtn.className = 'delete-btn';
+                deleteBtn.innerHTML = '🗑️';
+                deleteBtn.title = 'Remover este pagamento';
+                deleteBtn.onclick = () => removePayment(index);
+
+                li.appendChild(textSpan);
+                li.appendChild(deleteBtn);
+                paymentList.appendChild(li);
+            });
+
+            // Calcula o quanto falta e atualiza a tela
+            const remainingBalance = totalDebt - sumOfPayments;
+            balanceValue.textContent = formatCurrency(remainingBalance);
+
+            // Muda a cor se a conta for quitada
+            if (remainingBalance <= 0) {
+                balanceValue.classList.add('cleared');
+                balanceValue.textContent = formatCurrency(remainingBalance) + ' (Quitado!)';
+            } else {
+                balanceValue.classList.remove('cleared');
+            }
+        }
+
+        function addPayment() {
+            const amount = parseFloat(paymentInput.value);
+            
+            if (!isNaN(amount) && amount > 0) {
+                payments.push(amount);
+                paymentInput.value = ''; // Limpa o campo
+                updateInterface();
+            } else {
+                alert('Por favor, insira um valor válido maior que zero.');
+            }
+        }
+
+        function removePayment(index) {
+            payments.splice(index, 1);
+            updateInterface();
+        }
+
+        // Eventos de clique e teclado
+        addBtn.addEventListener('click', addPayment);
+        
+        paymentInput.addEventListener('keypress', function(event) {
+            if (event.key === 'Enter') {
+                addPayment();
+            }
+        });
+
+        totalInput.addEventListener('input', updateInterface);
+
+        // Renderiza a interface pela primeira vez
+        updateInterface();
+    </script>
+
+</body>
+</html>
